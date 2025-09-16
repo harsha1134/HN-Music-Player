@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Music Player</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1f1c2c, #928dab);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .player {
+      background: rgba(0,0,0,0.5);
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      width: 350px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+    }
+
+    .cover {
+      width: 220px;
+      height: 220px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      object-fit: cover;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+    }
+
+    .song-info {
+      margin-bottom: 15px;
+    }
+
+    .song-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .song-artist {
+      font-size: 14px;
+      color: #ddd;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    button {
+      background: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff9800;
+      color: white;
+    }
+
+    .progress {
+      width: 100%;
+      height: 5px;
+      background: #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 15px 0;
+    }
+
+    .progress-filled {
+      height: 5px;
+      width: 0%;
+      background: #ff9800;
+      border-radius: 5px;
+    }
+
+    .extras {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+    }
+
+    input[type="range"] {
+      width: 100px;
+    }
+  </style>
+</head>
+<body>
+  <div class="player">
+    <div class="logo">🎵 HN Music Player</div>
+    <img src="cover1.jpg" alt="Album Cover" class="cover" id="cover">
+    
+    <div class="song-info">
+      <div class="song-title" id="song-title">Loading...</div>
+      <div class="song-artist" id="song-artist">---</div>
+    </div>
+
+    <div class="controls">
+      <button id="prev">⏮</button>
+      <button id="play">▶</button>
+      <button id="next">⏭</button>
+    </div>
+
+    <div class="progress" id="progress">
+      <div class="progress-filled" id="progress-filled"></div>
+    </div>
+
+    <div class="extras">
+      <button id="shuffle">🔀</button>
+      <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
+      <button id="repeat">🔁</button>
+    </div>
+  </div>
+
+  <audio id="audio"></audio>
+
+  <script>
+    const songs = [
+      { title: "My Name is Billa", artist: "Artist A", src: "billa.mp3", cover: "salaar_cover.jpeg" },
+      { title: "Sounds of Salaar", artist: "Artist B", src: "salaar.mp3", cover: "salaar_cover.jpeg" },
+      { title: "Prathi kadalo", artist: "Artist C", src: "Prathi_kadalo.mp3", cover: "salaar_cover.jpeg" },
+     { title: "Vinaraa", artist: "Artist C", src: "Vinaraa.mp3", cover: "salaar_cover.jpeg" }
+
+    ];
+
+    let currentSong = 0;
+    let isShuffle = false;
+    let isRepeat = false;
+
+    const audio = document.getElementById("audio");
+    const playBtn = document.getElementById("play");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const title = document.getElementById("song-title");
+    const artist = document.getElementById("song-artist");
+    const cover = document.getElementById("cover");
+    const progress = document.getElementById("progress");
+    const progressFilled = document.getElementById("progress-filled");
+    const volumeSlider = document.getElementById("volume");
+    const shuffleBtn = document.getElementById("shuffle");
+    const repeatBtn = document.getElementById("repeat");
+
+    function loadSong(index) {
+      audio.src = songs[index].src;
+      title.textContent = songs[index].title;
+      artist.textContent = songs[index].artist;
+      cover.src = songs[index].cover;
+    }
+
+    function playSong() {
+      audio.play();
+      playBtn.textContent = "⏸";
+    }
+
+    function pauseSong() {
+      audio.pause();
+      playBtn.textContent = "▶";
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        playSong();
+      } else {
+        pauseSong();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (isShuffle) {
+        currentSong = Math.floor(Math.random() * songs.length);
+      } else {
+        currentSong = (currentSong + 1) % songs.length;
+      }
+      loadSong(currentSong);
+      playSong();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      currentSong = (currentSong - 1 + songs.length) % songs.length;
+      loadSong(currentSong);
+      playSong();
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      const percent = (audio.currentTime / audio.duration) * 100;
+      progressFilled.style.width = percent + "%";
+    });
+
+    progress.addEventListener("click", (e) => {
+      const width = progress.clientWidth;
+      const clickX = e.offsetX;
+      audio.currentTime = (clickX / width) * audio.duration;
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      audio.volume = volumeSlider.value;
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      isShuffle = !isShuffle;
+      shuffleBtn.style.background = isShuffle ? "#ff9800" : "white";
+    });
+
+    repeatBtn.addEventListener("click", () => {
+      isRepeat = !isRepeat;
+      repeatBtn.style.background = isRepeat ? "#ff9800" : "white";
+    });
+
+    audio.addEventListener("ended", () => {
+      if (isRepeat) {
+        playSong();
+      } else {
+        nextBtn.click();
+      }
+    });
+
+    // Load first song
+    loadSong(currentSong);
+  </script>
+</body>
+</html>
